@@ -1,0 +1,107 @@
+---
+title: "Lobster Abundance"
+author: "Henry Oliver"
+format: html
+---
+```{r}
+# read in data
+library(tidyverse)
+library(here)
+library(dplyr)
+library(janitor)
+
+
+
+# Read in the data and eliminate NA values, clean up names.
+# The uncount function removes the count column
+lobsters_raw <- read_csv(here("data","Lobster_Abundance_All_Years_20210412.csv"), na = c("-99999", "")) %>% 
+  clean_names() %>% 
+  uncount(count)
+```
+
+```{r}
+lobster_mean <- lobsters_raw %>% 
+group_by(year, site) %>%
+  summarize(total_count = n(), mean_carapace_length = mean(size_mm, na.rm = TRUE))
+```
+
+
+```{r}
+plot1 <- ggplot(lobster_mean, aes(x = year, y = total_count)) +
+ geom_line() + facet_wrap(~site)
+
+plot1
+```
+
+
+```{r}
+lobster_subset <- lobsters_raw %>% 
+  filter(year == 2020)
+```
+
+```{r}
+# write code that adds a new column populated with "yes" if "size_mm" is equal or more than 79.76mm, and no if "size_mm" is less than 79.76mm
+
+#If size is greater, then (~) "assignment"
+legal_lobsters <- lobster_subset %>% 
+mutate (legal =
+case_when(size_mm >= 79.76 ~ "yes",
+          size_mm < 79.76 ~ "no")) %>%
+  group_by(site, legal) %>%
+  summarise(total_lobster = n())
+
+```
+
+
+```{r}
+ggplot(legal_lobsters, aes(x = site, y = total_lobster), position = "fill") +
+  geom_col(aes(fill = legal), position = "fill")
+
+```
+
+Filter Practice
+```{r}
+
+
+ex_a <- lobsters_raw %>% 
+  filter(site == "IVEE" | site == "CARP" | site == "NAPL")
+
+ex_b <- lobsters_raw %>% 
+  filter(month == "August")
+
+ex_c <- lobsters_raw %>% 
+  filter(site == "IVEE" | size_mm > 70)
+
+ex_d <- lobsters_raw %>% 
+  filter(site != "NAPL")
+
+
+```
+
+Group By Practice
+```{r}
+ex_e <- lobsters_raw %>% 
+  group_by(site) %>% 
+  summarise(mean_size = mean(size_mm, na.rm = TRUE), 
+            sd_size = sd(size_mm, na.rm = TRUE))
+
+
+ex_f <- lobsters_raw %>% 
+  group_by(site, month) %>%
+  summarise(max = max(size_mm, na.rm = TRUE))
+
+
+```
+
+
+```{r}
+ex_g <- lobsters_raw %>% mutate(size_cm = size_mm/10)
+
+ex_h <- lobsters_raw %>% mutate(site = tolower(site))
+
+ex_i <- lobsters_raw %>% mutate(area = as.character(area))
+
+```
+
+
+
